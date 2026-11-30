@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="m" data-hx="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robotik & YZ Bülteni</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ÜST BAR -->
+<header class="hx">
+  <div class="hx-top">
+    <div class="hx-pattern"></div>
+    <div class="container hx-row">
+      <div class="hx-left" id="hxLeft"></div>
+      <div class="hx-logo">
+        <svg class="mk" viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M32 3 57 17.5v29L32 61 7 46.5v-29z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>
+          <rect x="19" y="23" width="26" height="20" rx="6" fill="currentColor"/>
+          <circle cx="27" cy="33" r="3" fill="#fff"/><circle cx="37" cy="33" r="3" fill="#fff"/>
+          <path d="M32 23v-6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="15" r="2.6" fill="currentColor"/>
+          <path d="M15 33h4M45 33h4" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <div class="wm"><span class="w1" id="hxName"></span><span class="w2" id="hxTag"></span></div>
+      </div>
+      <div class="hx-right">
+        <div class="bellwrap">
+          <button class="bell" id="bell" aria-expanded="false" aria-label="Bildirimler">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+            <span class="bcount" id="bcount"></span>
+          </button>
+          <div class="notif" id="notif"></div>
+        </div>
+        <div class="lang"><button data-lang="tr">TR</button><button data-lang="en">EN</button></div>
+      </div>
+    </div>
+    <div class="hx-line"></div>
+  </div>
+  <nav class="hx-nav"><div class="container hx-navrow"><div class="seg" id="seg"></div><input class="search" id="search" type="search"></div></nav>
+</header>
+
+<!-- SAYFA BAŞLIĞI -->
+<section class="masthead"><div class="container" id="hero"></div></section>
+
+<!-- İÇERİK: solda haberler, sağda bilgi kolonu -->
+<main class="container layout">
+  <div class="maincol">
+    
+    <nav class="tabs" id="tabs" aria-label="Kategoriler"></nav>
+    <section class="feed" id="feed"><div class="loading">…</div></section>
+  </div>
+  <aside id="aside"></aside>
+</main>
+
+<div class="pop" id="pop" role="tooltip"></div>
+<div class="player" id="player" role="region" aria-label="Sesli dinleme">
+  <button class="pp" id="pPlay" aria-label="Oynat / Duraklat"></button>
+  <div class="mid">
+    <div class="pt1" id="pTitle"></div>
+    <div class="pt2"><span class="wave"><b></b><b></b><b></b></span><span id="pSub"></span></div>
+    <div class="bar" id="pBar"><i id="pFill"></i></div>
+  </div>
+  <div class="vwrap" id="vwrap">
+    <button class="vbtn" id="pVoice" aria-expanded="false" aria-label="Ses seç"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg><span id="pVoiceName">Ses</span></button>
+    <div class="vmenu" id="vmenu"></div>
+  </div>
+  <button class="rate" id="pRate" aria-label="Okuma hızı">1×</button>
+  <button class="x" id="pClose" aria-label="Kapat">✕</button>
+</div>
+<button class="toTop" id="toTop" aria-label="Yukarı">↑</button>
+<button class="cbtn" id="cbtn" aria-label="Asistan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01" stroke-width="2.6" stroke-linecap="round"/></svg><span id="cbtnT">Asistana sor</span></button>
+<section class="cpanel" id="cpanel" role="dialog" aria-labelledby="cTitle">
+  <header>
+    <span class="lg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 13h.01M15 13h.01" stroke-linecap="round"/></svg></span>
+    <div><b id="cTitle">Bülten asistanı</b><span id="cSub"></span></div>
+    <button class="x" id="cClose" aria-label="Kapat">✕</button>
+  </header>
+  <div class="cctx" id="cctx"></div>
+  <div class="cmsgs" id="cmsgs" aria-live="polite"></div>
+  <form class="chform" id="cform">
+    <textarea id="cinput" rows="1" maxlength="1000"></textarea>
+    <button type="submit" id="csend" aria-label="Gönder" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </form>
+  <div class="cnote" id="cnote"></div>
+</section>
+
+<script>
+const CATEGORIES = {
+  vla:        { color:"#4f46e5", tr:"VLA / Manipülasyon", en:"VLA / Manipulation" },
+  nav:        { color:"#0e7490", tr:"Otonom Navigasyon",  en:"Autonomous Navigation" },
+  humanoid:   { color:"#be185d", tr:"İnsansı Robotlar",   en:"Humanoids" },
+  perception: { color:"#1d4ed8", tr:"Algılama",           en:"Perception" },
+  edge:       { color:"#b45309", tr:"Uçta Yapay Zekâ",    en:"Edge AI" }
+};
+
+const T = {
+  tr:{ brand1:"Robotik & YZ Bülteni", hxName:"ROBOTİK<em>&amp;</em>YZ", hxTag:"HAFTALIK TEKNOLOJİ BÜLTENİ", live:"YAYINDA", issueWordL:"Sayı", brand2:"Haftalık teknoloji takibi", home:"Ana Sayfa", bulletin:"Haftalık Bülten",
+       pageTitle:"Robotik ve Yapay Zekâ Gündemi", weekNote:"her pazartesi yeni sayı", issueWord:"SAYI", published:"Yayında", issueN:"Sayı {n}", pubOn:"{d} tarihinde yayınlandı",
+       storiesN:"{c} haber", search:"Haberlerde ara…", allCats:"Tümü", more:"Devamını oku", less:"Kapat", goSource:"Kaynak makaleyi aç", secResearch:"Araştırmalar", secIndustry:"Sektörden gelişmeler", secTurkey:"Türkiye'den", imgCredit:"Görsel",
+       source:"Kaynak", thisIssue:"Bu sayı", issueNo:"Sayı no", pubDate:"Yayın tarihi", count:"Haber sayısı", nextOn:"Sonraki sayı",
+       catsH:"Kategoriler", week:"Bu Hafta", favs:"Favoriler", like:"Beğen", fav:"Favori", faved:"Favoride", myFavs:"Favorilerim", emptyFavs:"Henüz favori eklemediniz. Bir haberdeki yıldıza tıklayarak ekleyebilirsiniz.",
+       comments:"Yorumlar", cPlace:"Bu haber hakkındaki görüşünüzü yazın…", send:"Gönder", you:"Siz", meName:"Siz",
+       edit:"Düzenle", del:"Sil", save:"Kaydet", cancel:"Vazgeç", delQ:"Yorum silinsin mi?", yes:"Evet, sil",
+       noC:"Henüz yorum yapılmamış.", listen:"Dinle", listening:"Dinleniyor", voices:"Bu bilgisayardaki sesler", natural:"Doğal", noVoices:"Bu dilde ses bulunamadı.", voiceTip:"En doğal Türkçe sesler (Emel, Ahmet) Microsoft Edge tarayıcısında bulunur.", voiceBrowser:"Tarayıcı sesi", noSpeech:"Tarayıcınız sesli okumayı desteklemiyor.", mentionHint:"Birinden bahsetmek için @ yazın", noUsers:"Kullanıcı bulunamadı",
+       notifs:"Bildirimler", markAll:"Tümünü okundu yap", mentioned:"{n} sizden bahsetti", newIssue:"Sayı {n} yayınlandı",
+       newIssueSub:"{c} yeni haber", nextIssue:"Sonraki sayı: {d}", noNotif:"Bildirim yok.", edited:"düzenlendi", now:"az önce", minAgo:"dk önce", hAgo:"sa önce", dAgo:"gün önce", termTag:"TEKNİK TERİM", empty:"Bu filtrede haber yok.", noIssue:"Henüz yayınlanmış bir sayı yok.", locale:"tr-TR",
+       askBtn:"Asistana sor", cTitle:"Bülten asistanı", cSub:"Haberlerle ilgili sorularınızı yanıtlar", cPlace:"Sorunuzu yazın…",
+       cNote:"Yapay zekâ hata yapabilir; önemli bilgileri kaynaktan doğrulayın.", cAbout:"Bu haber hakkında:",
+       cHello:"Merhaba! Bu haftanın haberlerinde anlamadığınız bir yer, terim ya da yöntem olursa sorabilirsiniz.",
+       cHelloNews:"Bu haber hakkında ne sormak istersiniz?", cRetry:"Tekrar dene", cErr:"Asistana ulaşılamadı.",
+       cSug:["Bu haftanın öne çıkan gelişmeleri neler?", "VLA modeli nedir, basitçe anlatır mısın?", "Hastane robotlarıyla ilgili hangi haberler var?"],
+       cSugNews:["Bu haberi basitçe anlatır mısın?", "Bu yöntem ne işe yarıyor?", "Buradaki teknik terimleri açıklar mısın?"] },
+  en:{ brand1:"Robotics & AI Bulletin", hxName:"ROBOTICS<em>&amp;</em>AI", hxTag:"WEEKLY TECHNOLOGY BULLETIN", live:"LIVE", issueWordL:"Issue", brand2:"Weekly technology watch", home:"Home", bulletin:"Weekly Bulletin",
+       pageTitle:"Robotics and AI Digest", weekNote:"a new issue every Monday", issueWord:"ISSUE", published:"Live", issueN:"Issue {n}", pubOn:"Published {d}",
+       storiesN:"{c} stories", search:"Search stories…", allCats:"All", more:"Read more", less:"Close", goSource:"Open source article", secResearch:"Research", secIndustry:"Industry news", secTurkey:"From Türkiye", imgCredit:"Image",
+       source:"Source", thisIssue:"This issue", issueNo:"Issue no.", pubDate:"Published", count:"Stories", nextOn:"Next issue",
+       catsH:"Categories", week:"This Week", favs:"Favorites", like:"Like", fav:"Favorite", faved:"Saved", myFavs:"My favorites", emptyFavs:"No favorites yet. Click the star on a story to add one.",
+       comments:"Comments", cPlace:"Share your thoughts on this story…", send:"Post", you:"You", meName:"You",
+       edit:"Edit", del:"Delete", save:"Save", cancel:"Cancel", delQ:"Delete this comment?", yes:"Yes, delete",
+       noC:"No comments yet.", listen:"Listen", listening:"Playing", voices:"Voices on this computer", natural:"Natural", noVoices:"No voices for this language.", voiceTip:"The most natural voices are available in Microsoft Edge.", voiceBrowser:"Browser voice", noSpeech:"Your browser does not support speech.", mentionHint:"Type @ to mention someone", noUsers:"No users found",
+       notifs:"Notifications", markAll:"Mark all as read", mentioned:"{n} mentioned you", newIssue:"Issue {n} published",
+       newIssueSub:"{c} new stories", nextIssue:"Next issue: {d}", noNotif:"No notifications.", edited:"edited", now:"just now", minAgo:"min ago", hAgo:"h ago", dAgo:"d ago", termTag:"TECHNICAL TERM", empty:"No stories for this filter.", noIssue:"No issue has been published yet.", locale:"en-GB",
+       askBtn:"Ask the assistant", cTitle:"Digest assistant", cSub:"Answers your questions about the stories", cPlace:"Type your question…",
+       cNote:"AI can make mistakes; check important details in the source.", cAbout:"About this story:",
+       cHello:"Hi! Ask me about anything in this week's stories you didn't understand: a term, a method or a result.",
+       cHelloNews:"What would you like to know about this story?", cRetry:"Try again", cErr:"Could not reach the assistant.",
+       cSug:["What are this week's highlights?", "What is a VLA model, in simple terms?", "Which stories relate to hospital robots?"],
+       cSugNews:["Can you explain this story simply?", "What is this method useful for?", "Can you explain the technical terms here?"] }
+};
+
+const state = {
+  lang: "tr",          
+  issue: null,         
+  items: [],           
+  cat: "all",          
+  q: "",               
+  openId: null,        
+  view: "week",        
+  faved: new Set(),    
+  seenIssue: null,     
+  bellOpen: false
+};
+
+
+function loadMarks(){
+  try {
+    state.faved = new Set(JSON.parse(localStorage.getItem("faved") || "[]"));
+  } catch {}
+}
+function saveFav(id, on){ try { localStorage.setItem("faved", JSON.stringify([...state.faved])); } catch {} }
+
+function toggleFav(id){
+  const on = !state.faved.has(id);
+  on ? state.faved.add(id) : state.faved.delete(id);
+  saveFav(id, on);
+  renderSeg(); renderAside(); renderFeed(); pulse(`[data-fav="${id}"]`);
+}
+function pulse(sel){ const el = document.querySelector(sel); if (el) el.classList.add("pulse"); }
+
+const $ = s => document.querySelector(s);
+const t = k => T[state.lang][k];
+const L = o => o[state.lang] ?? o.tr;                       
+const fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+function issueMonday(I){
+  const m = /^(\d{4})-W(\d{2})$/.exec(I.id || "");
+  if (!m) return I.published_at.slice(0, 10);
+  const jan4 = Date.UTC(+m[1], 0, 4), dow = (new Date(jan4).getUTCDay() + 6) % 7;   // 4 Ocak her zaman 1. haftadadır
+  return new Date(jan4 + ((+m[2] - 1) * 7 - dow) * 864e5).toISOString().slice(0, 10);
+}
+const nextMonday = I => new Date(Date.parse(issueMonday(I) + "T12:00:00Z") + 7 * 864e5).toISOString().slice(0, 10);
+const fmt = (iso, o) => new Date(iso.length === 10 ? iso + "T12:00:00" : iso).toLocaleDateString(t("locale"), o);
+function renderBody(text){
+  return esc(text).replace(/\[\[([a-z0-9_-]+)\|([^\]]+)\]\]/gi,
+    (_, key, label) => `<button type="button" class="term" data-term="${key}" aria-expanded="false">${label}</button>`);
+}
+
+async function load(){
+  loadMarks();
+  try { state.seenIssue = localStorage.getItem("seenIssue"); } catch {}
+  const r = await fetch("/api/issues/current");
+  const d = await r.json();
+  state.issue = d.issue;
+  state.items = d.items;
+  render();
+}
+
+function visible(){
+  const q = state.q.toLocaleLowerCase(t("locale"));
+  return state.items
+    .filter(n => state.view === "week" || state.faved.has(n.id))
+    .filter(n => state.cat === "all" || n.category === state.cat)
+    .filter(n => !q || [L(n.title), L(n.summary), ...(n.points ? L(n.points) : [])].join(" ").toLocaleLowerCase(t("locale")).includes(q));
+}
+
+function renderHeader(){
+  $("#hxName").innerHTML = t("hxName");            
+  $("#hxTag").textContent = t("hxTag");
+  const I = state.issue;
+  $("#hxLeft").innerHTML = I ? `<span class="live"><i></i>${esc(t("live"))}</span>
+    <span class="iss">${esc(t("issueWordL"))} <b>${I.number}</b></span>
+    <span class="dt">${esc(fmt(issueMonday(I), { day:"numeric", month:"long", year:"numeric" }))} · ${esc(fmt(issueMonday(I), { weekday:"long" }))}</span>` : "";
+  $("#brandT2") && ($("#brandT2").textContent = t("brand2"));
+  document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === state.lang));
+  $("#search").placeholder = t("search");
+}
+
+function renderHero(){
+  const I = state.issue;
+  $("#hero").innerHTML = `<div><h1>${esc(t("pageTitle"))}</h1>` +
+    (I ? `<div class="sub">${esc(fill(t("storiesN"), { c: state.items.length }))} · ${esc(t("weekNote"))}</div>` : "") + `</div>`;
+}
+
+function renderTabs(){
+  const used = Object.keys(CATEGORIES).filter(k => state.items.some(n => n.category === k));
+  $("#tabs").innerHTML = `<button data-cat="all" aria-pressed="${state.cat === "all"}">${esc(t("allCats"))}</button>` +
+    used.map(k => `<button data-cat="${k}" aria-pressed="${state.cat === k}">${esc(CATEGORIES[k][state.lang])}</button>`).join("");
+}
+
+const ICON = {
+  _heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z"/></svg>',
+  star:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg>',
+  speaker:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>',
+  play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>',
+  pause:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>',
+  chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>'
+};
+
+function renderSeg(){
+  const n = state.items.filter(x => state.faved.has(x.id)).length;
+  $("#seg").innerHTML =
+    `<button data-view="week" aria-pressed="${state.view === "week"}">${esc(t("week"))}</button>` +
+    `<button data-view="favs" aria-pressed="${state.view === "favs"}">${ICON.star}${esc(t("favs"))}${n ? `<span class="c">${n}</span>` : ""}</button>`;
+}
+
+function renderAside(){
+  const I = state.issue, d = { day:"numeric", month:"long", year:"numeric" };
+  const next = I ? nextMonday(I) : null;
+  $("#aside").innerHTML = (I ? `
+    <div class="box"><h4>${esc(t("thisIssue"))}</h4>
+      <div class="kv"><span>${esc(t("issueNo"))}</span><b>${I.number}</b></div>
+      <div class="kv"><span>${esc(t("pubDate"))}</span><b>${fmt(issueMonday(I), d)}</b></div>
+      <div class="kv"><span>${esc(t("count"))}</span><b>${state.items.length}</b></div>
+      <div class="kv"><span>${esc(t("nextOn"))}</span><b>${fmt(next, d)}</b></div>
+    </div>` : "");
+}
+
+const ICONS = {
+  vla:'<path d="M4 20h6M7 20v-5l5-5 3 3M12 10l2-4 4 1-1 4-3 2"/><circle cx="7" cy="15" r="1.5"/>',
+  nav:'<path d="M3 18c4 0 4-6 8-6s4 6 8 6"/><circle cx="19" cy="6" r="2.5"/><path d="M19 8.5V12"/>',
+  humanoid:'<circle cx="12" cy="5" r="2.5"/><path d="M12 8v6M8 10l4 2 4-2M9 21l3-7 3 7"/>',
+  perception:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  edge:'<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>'
+};
+const thumb = k => `<div class="thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICONS[k] ?? ICONS.edge}</svg></div>`;
+
+function renderBell(){
+  const I = state.issue;
+  const unread = I && state.seenIssue !== I.id ? 1 : 0;
+  $("#bell").classList.toggle("has", unread > 0);
+  $("#bcount").textContent = unread;
+  $("#bell").setAttribute("aria-expanded", state.bellOpen);
+  $("#notif").classList.toggle("open", state.bellOpen);
+  if (!state.bellOpen) return;
+  const issueItem = I ? `<button class="nitem ${unread ? "unread" : ""}" data-view="week">
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+      <div><b>${esc(fill(t("newIssue"), { n: I.number }))}</b><span>${esc(fill(t("newIssueSub"), { c: state.items.length }))} · ${esc(fmt(issueMonday(I), { day:"numeric", month:"long" }))}</span></div>
+    </button>
+    <div class="nnext">${esc(fill(t("nextIssue"), { d: fmt(nextMonday(I), { weekday:"long", day:"numeric", month:"long" }) }))}</div>` : "";
+  $("#notif").innerHTML = `<div class="nhead"><h5>${esc(t("notifs"))}</h5>${unread ? `<button data-markall>${esc(t("markAll"))}</button>` : ""}</div>
+    <div class="nlist">${issueItem || `<div class="nnext">${esc(t("noNotif"))}</div>`}</div>`;
+}
+function markIssueSeen(){ if (state.issue){ state.seenIssue = state.issue.id; try { localStorage.setItem("seenIssue", state.issue.id); } catch {} } }
+function renderCard(n, i){
+  const c = CATEGORIES[n.category] ?? { color:"#64748b", tr:n.category, en:n.category };
+  const open = state.openId === n.id;
+  return `<article class="card ${open ? "open" : ""} ${i === 0 ? "lead" : ""}" id="card-${esc(n.id)}" style="--c:${c.color}">
+    ${thumb(n.category)}
+    <div class="head" data-toggle="${esc(n.id)}" tabindex="0" role="button" aria-expanded="${open}">
+      <div class="meta"><span class="tag">${esc(c[state.lang])}</span><span>${esc(n.source)}</span><span>·</span><span>${fmt(n.date, { day:"numeric", month:"long" })}</span></div>
+      <h2>${esc(L(n.title))}</h2>
+      <p class="sum">${esc(L(n.summary))}</p>
+    </div>
+    ${open ? `<div class="detail">
+      ${/^https?:\/\//.test(n.image || "") ? `<figure class="hero-img"><img src="${esc(n.image)}" alt="${esc(L(n.title))}" loading="lazy" referrerpolicy="no-referrer"><figcaption>${esc(t("imgCredit"))}: ${esc(n.source)}</figcaption></figure>` : ""}
+      ${n.points && L(n.points).length ? `<ul class="pts">${L(n.points).map(p => `<li>${renderBody(p)}</li>`).join("")}</ul>` : ""}
+      ${(L(n.body || { tr: [], en: [] }) || []).filter(p => p !== L(n.summary)).length ? `<div class="content">${L(n.body).filter(p => p !== L(n.summary)).map(p => `<p>${renderBody(p)}</p>`).join("")}</div>` : ""}
+      <div class="sec"><a class="go" href="${esc(n.url)}" target="_blank" rel="noopener noreferrer">${esc(t("goSource"))} ↗</a>
+        <button type="button" class="ask" data-ask="${esc(n.id)}">${ICON.chat}${esc(t("askBtn"))}</button>
+        <span class="src">${esc(t("source"))}: ${esc(n.source)}</span></div>
+    </div>` : ""}
+    <div class="foot">
+      <button class="act ${state.faved.has(n.id) ? "faved" : ""}" data-fav="${esc(n.id)}" aria-pressed="${state.faved.has(n.id)}">${ICON.star}<span class="lbl">${state.faved.has(n.id) ? t("faved") : t("fav")}</span></button>
+      <button class="act ${player.id === n.id ? "listening" : ""}" data-listen="${esc(n.id)}">${ICON.speaker}<span class="lbl">${esc(player.id === n.id ? t("listening") : t("listen"))}</span></button>
+      <button class="more" data-toggle="${esc(n.id)}">${open ? t("less") : t("more")}
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg></button></div>
+  </article>`;
+}
+
+function renderFeed(){
+  if (!state.issue){ $("#feed").innerHTML = `<div class="empty">${esc(t("noIssue"))}</div>`; return; }
+  const list = visible();
+  const emptyMsg = state.view === "favs" && !state.items.some(n => state.faved.has(n.id)) ? t("emptyFavs") : t("empty");
+  if (!list.length){ $("#feed").innerHTML = `<div class="empty">${esc(emptyMsg)}</div>`; return; }
+  const groups = [["research", t("secResearch")], ["industry", t("secIndustry")], ["turkey", t("secTurkey")]]
+    .map(([k, label]) => [label, list.filter(n => (n.section || "industry") === k)]).filter(([, l]) => l.length);
+  const grouped = list.some(n => n.section) && groups.length > 1;
+  $("#feed").innerHTML = grouped
+    ? groups.map(([label, l], gi) => `<h3 class="sec-h"><span>${gi + 1}</span>${esc(label)} <small>${l.length}</small></h3>` + l.map(renderCard).join("")).join("")
+    : list.map(renderCard).join("");
+}
+
+function render(){
+  document.documentElement.lang = state.lang;
+  renderHeader(); renderHero(); renderSeg(); renderTabs(); renderAside(); renderFeed(); renderBell(); renderChat();
+}
+
+const pop = $("#pop");
+let activeTerm = null;           
+
+function closePop(){
+  pop.classList.remove("open");
+  if (activeTerm) activeTerm.setAttribute("aria-expanded", "false");
+  activeTerm = null;
+}
+
+function openPop(btn){
+  const cardId = btn.closest(".card")?.id?.slice(5);               
+  const n = state.items.find(x => x.id === cardId);
+  const term = n && n.terms && n.terms[btn.dataset.term];
+  if (!term) return;
+  if (activeTerm === btn){ closePop(); return; }      
+  closePop();
+  const [title, desc] = L(term);                      
+  pop.innerHTML = `<button class="x" data-closepop aria-label="Kapat">×</button>
+    <small>${esc(t("termTag"))}</small><strong>${esc(title)}</strong>${esc(desc)}`;
+  pop.classList.add("open");
+  activeTerm = btn; btn.setAttribute("aria-expanded", "true");
+
+
+  const r = btn.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
+  const left = Math.min(Math.max(8, r.left + r.width / 2 - pw / 2), innerWidth - pw - 8);
+  let top = r.bottom + 10;
+  if (top + ph > innerHeight - 8) top = r.top - ph - 10;
+  pop.style.left = left + "px";
+  pop.style.top = Math.max(8, top) + "px";
+}
+
+const RATES = [1, 1.25, 1.5, 0.9];
+const player = { id: null, playing: false, progress: 0, rate: 1, segs: [], seg: 0 };
+
+function speechSegments(n){               
+  const clean = x => x.replace(/\[\[[a-z0-9_-]+\|([^\]]+)\]\]/gi, "$1");
+  const pts = n.points ? L(n.points).map(clean) : [L(n.summary)];
+  return [L(n.title) + ".", ...pts, ...(n.body ? L(n.body).filter(p => p !== L(n.summary)).map(clean) : [])];
+}
+function drawPlayer(){
+  const el = $("#player"), on = !!player.id;
+  document.body.classList.toggle("player-open", on);
+  el.classList.toggle("open", on);
+  if (!on) return;
+  const n = state.items.find(x => x.id === player.id);
+  el.classList.toggle("paused", !player.playing);
+  $("#pPlay").innerHTML = player.playing ? ICON.pause : ICON.play;
+  $("#pTitle").textContent = n ? L(n.title) : "";
+  $("#pSub").textContent = t("voiceBrowser");
+  $("#pRate").textContent = String(player.rate).replace(".", ",") + "×";
+  const v = pickVoice(); $("#pVoiceName").textContent = v ? shortName(v.name) : "Ses";
+  $("#pFill").style.width = Math.round(player.progress * 100) + "%";
+}
+function stopPlayer(){
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  Object.assign(player, { id: null, playing: false, progress: 0, segs: [], seg: 0 });
+  drawPlayer(); renderFeed();
+}
+function startListen(id){
+  if (player.id === id){ togglePlay(); return; }
+  stopPlayer();
+  const n = state.items.find(x => x.id === id);
+  if (!n) return;
+  Object.assign(player, { id, playing: true, progress: 0 });
+  playSpeech(n, 0);
+  drawPlayer(); renderFeed();
+}
+
+const isNatural = v => /natural|neural|online/i.test(v.name);
+function voiceScore(v){
+  if (/natural|neural/i.test(v.name)) return 3;      
+  if (/online/i.test(v.name)) return 2;
+  if (/google/i.test(v.name)) return 1;
+  return 0;                                           
+}
+function voicesForLang(){
+  if (!("speechSynthesis" in window)) return [];
+  const want = state.lang === "tr" ? "tr" : "en";
+  return speechSynthesis.getVoices()
+    .filter(v => v.lang.toLowerCase().startsWith(want))
+    .sort((a, b) => voiceScore(b) - voiceScore(a) || a.name.localeCompare(b.name));
+}
+const savedVoiceKey = () => "voice_" + state.lang;
+function pickVoice(){                                 
+  const vs = voicesForLang();
+  let saved = null; try { saved = localStorage.getItem(savedVoiceKey()); } catch {}
+  return vs.find(v => v.name === saved) || vs[0] || null;
+}
+const shortName = name => name.replace(/^Microsoft\s+/i, "").replace(/\s*-\s*.*$/, "").replace(/\s*\(Natural\)|\s*Online/gi, "").trim();
+function drawVoiceMenu(){
+  const vs = voicesForLang(), cur = pickVoice();
+  $("#vmenu").innerHTML = `<h6>${esc(t("voices"))}</h6>` + (vs.length
+    ? vs.map(v => `<button role="menuitemradio" aria-checked="${cur && v.name === cur.name}" data-voice="${esc(v.name)}"><span>${esc(shortName(v.name))}</span>${isNatural(v) ? `<span class="tag2">${esc(t("natural"))}</span>` : ""}</button>`).join("")
+    : `<div class="tip">${esc(t("noVoices"))}</div>`) +
+    (vs.some(isNatural) ? "" : `<div class="tip">${esc(t("voiceTip"))}</div>`);
+}
+function playSpeech(n, from){
+  if (!("speechSynthesis" in window)){ alertOnce(t("noSpeech")); stopPlayer(); return; }
+  speechSynthesis.cancel();
+  player.segs = speechSegments(n); player.seg = from;
+  const speakNext = () => {
+    if (player.id !== n.id || !player.playing) return;
+    if (player.seg >= player.segs.length){ stopPlayer(); return; }
+    const u = new SpeechSynthesisUtterance(player.segs[player.seg]);
+    u.lang = state.lang === "tr" ? "tr-TR" : "en-GB";
+    u.rate = player.rate;
+    const v = pickVoice(); if (v) u.voice = v;
+    u.onend = () => {
+      if (player.id !== n.id || !player.playing) return;
+      player.seg++; player.progress = player.seg / player.segs.length; drawPlayer(); speakNext();
+    };
+    speechSynthesis.speak(u);
+  };
+  speakNext();
+}
+function togglePlay(){
+  if (!player.id) return;
+  player.playing = !player.playing;
+  const n = state.items.find(x => x.id === player.id);
+  if (player.playing) playSpeech(n, player.seg);    
+  else speechSynthesis.cancel();
+  drawPlayer();
+}
+let alerted = false;
+function alertOnce(msg){ if (!alerted){ alerted = true; $("#pSub").textContent = msg; } }
+
+$("#pPlay").addEventListener("click", e => { e.stopPropagation(); togglePlay(); });
+$("#pClose").addEventListener("click", e => { e.stopPropagation(); stopPlayer(); });
+$("#pVoice").addEventListener("click", e => {
+  e.stopPropagation();
+  const open = !$("#vmenu").classList.contains("open");
+  if (open) drawVoiceMenu();
+  $("#vmenu").classList.toggle("open", open); $("#pVoice").setAttribute("aria-expanded", open);
+});
+$("#vmenu").addEventListener("click", e => {
+  e.stopPropagation();
+  const b = e.target.closest("[data-voice]"); if (!b) return;
+  try { localStorage.setItem(savedVoiceKey(), b.dataset.voice); } catch {}
+  $("#vmenu").classList.remove("open"); $("#pVoice").setAttribute("aria-expanded", "false");
+  if (player.id){       
+    player.playing = true; playSpeech(state.items.find(x => x.id === player.id), player.seg);
+  }
+  drawPlayer();
+});
+document.addEventListener("click", e => { if (!e.target.closest("#vwrap")) { $("#vmenu").classList.remove("open"); $("#pVoice").setAttribute("aria-expanded", "false"); } });
+$("#pRate").addEventListener("click", e => {
+  e.stopPropagation();
+  player.rate = RATES[(RATES.indexOf(player.rate) + 1) % RATES.length];
+  if (player.playing) playSpeech(state.items.find(x => x.id === player.id), player.seg);
+  drawPlayer();
+});
+$("#pBar").addEventListener("click", e => {             
+  e.stopPropagation();
+  const r = e.currentTarget.getBoundingClientRect(), f = (e.clientX - r.left) / r.width;
+  if (player.segs.length){
+    player.seg = Math.min(player.segs.length - 1, Math.floor(f * player.segs.length));
+    player.progress = player.seg / player.segs.length; drawPlayer();
+    if (player.playing) playSpeech(state.items.find(x => x.id === player.id), player.seg);
+  }
+});
+if ("speechSynthesis" in window){                        
+  speechSynthesis.getVoices();
+  speechSynthesis.addEventListener?.("voiceschanged", () => { if (player.id) drawPlayer(); });
+}
+
+document.addEventListener("click", e => {
+  if (e.target.closest("#bell")){
+    state.bellOpen = !state.bellOpen;
+    renderBell();
+    if (state.bellOpen) markIssueSeen();            
+    return;
+  }
+  if (e.target.closest("[data-markall]")){ markIssueSeen(); renderBell(); return; }
+  if (state.bellOpen && !e.target.closest(".bellwrap")){ state.bellOpen = false; renderBell(); }
+  const tm = e.target.closest("[data-term]");
+  if (tm){ openPop(tm); return; }
+  if (!e.target.closest(".pop") || e.target.closest("[data-closepop]")) closePop();
+  const b = e.target.closest("[data-lang], [data-cat], [data-toggle], [data-fav], [data-view], [data-gofav], [data-listen], [data-ask]");
+  if (!b) return;
+  const d = b.dataset;
+  if (d.listen){ startListen(d.listen); return; }
+  if (d.ask){ openChat(d.ask); return; }
+  if (d.fav){ toggleFav(d.fav); return; }
+  if (d.view){ closePop(); state.bellOpen = false; renderBell(); state.view = d.view; state.cat = "all"; state.openId = null; renderSeg(); renderTabs(); renderFeed(); return; }
+  if (d.gofav){
+    closePop(); state.view = "favs"; state.cat = "all"; state.openId = d.gofav; renderSeg(); renderTabs(); renderFeed();
+    document.getElementById("card-" + d.gofav)?.scrollIntoView({ behavior:"smooth", block:"start" }); return;
+  }
+  if (d.lang){ closePop(); if (player.id) stopPlayer(); state.lang = d.lang; render(); }
+  else if (d.cat){ state.cat = d.cat; state.openId = null; renderTabs(); renderFeed(); }
+  else if (d.toggle){
+    closePop();
+    state.openId = state.openId === d.toggle ? null : d.toggle;   
+    renderFeed();
+    if (state.openId) document.getElementById("card-" + d.toggle).scrollIntoView({ behavior:"smooth", block:"start" });
+  }
+});
+document.addEventListener("error", e => { if (e.target.matches?.(".hero-img img")) e.target.closest("figure")?.remove(); }, true);
+$("#search").addEventListener("input", e => { state.q = e.target.value.trim(); renderFeed(); });
+document.addEventListener("keydown", e => {   
+  if (e.key === "Escape" && state.bellOpen){ state.bellOpen = false; renderBell(); }
+  if (e.key === "Escape") closePop();
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches(".head")){ e.preventDefault(); e.target.click(); }
+});
+addEventListener("scroll", () => { closePop(); $("#toTop").classList.toggle("show", scrollY > 600); }, { passive:true });
+addEventListener("resize", closePop);
+$("#toTop").addEventListener("click", () => scrollTo({ top:0, behavior:"smooth" }));
+
+const chatS = { open: false, msgs: [], busy: false, newsId: null, lastQ: null };
+const newsById = id => state.items.find(n => n.id === id);
+
+function fmtAnswer(text){                       
+  const out = []; let list = [];
+  const flush = () => { if (list.length){ out.push(`<ul>${list.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`); list = []; } };
+  for (const line of text.split(/\n+/)){
+    const m = line.match(/^\s*(?:[-•*]|\d+[.)])\s+(.*)/);
+    if (m) list.push(m[1]); else if (line.trim()){ flush(); out.push(`<p>${esc(line.trim())}</p>`); }
+  }
+  flush(); return out.join("");
+}
+function renderChat(){
+  document.body.classList.toggle("chat-open", chatS.open);
+  $("#cbtnT").textContent = t("askBtn"); $("#cTitle").textContent = t("cTitle"); $("#cSub").textContent = t("cSub");
+  $("#cinput").placeholder = t("cPlace"); $("#cnote").textContent = t("cNote");
+  const n = chatS.newsId && newsById(chatS.newsId);
+  $("#cctx").classList.toggle("on", !!n);
+  $("#cctx").innerHTML = n ? `<span>${esc(t("cAbout"))}</span><b>${esc(L(n.title))}</b><button type="button" data-cctx-clear aria-label="✕">✕</button>` : "";
+  let html = "";
+  if (!chatS.msgs.length){
+    html = `<div class="cwelcome"><p>${esc(n ? t("cHelloNews") : t("cHello"))}</p><div class="csug">${t(n ? "cSugNews" : "cSug").map(q => `<button type="button" data-sug="${esc(q)}">${esc(q)}</button>`).join("")}</div></div>`;
+  }
+  html += chatS.msgs.map(m => m.role === "user" ? `<div class="cm-u">${esc(m.content)}</div>`
+    : m.role === "assistant" ? `<div class="cm-a">${fmtAnswer(m.content)}</div>`
+    : `<div class="cm-e">${esc(m.content)}${m.retry ? `<button type="button" data-cretry>${esc(t("cRetry"))}</button>` : ""}</div>`).join("");
+  if (chatS.busy) html += `<div class="typing"><i></i><i></i><i></i></div>`;
+  const box = $("#cmsgs"); box.innerHTML = html; box.scrollTop = box.scrollHeight;
+  $("#csend").disabled = chatS.busy || !$("#cinput").value.trim();
+}
+function openChat(newsId){
+  if (newsId !== undefined && newsId !== chatS.newsId){ chatS.newsId = newsId; chatS.msgs = []; }   // başka habere geçince yeni sohbet
+  chatS.open = true; closePop(); renderChat(); setTimeout(() => $("#cinput").focus(), 50);
+}
+async function sendChat(q){
+  q = q.trim(); if (!q || chatS.busy) return;
+  chatS.msgs = chatS.msgs.filter(m => m.role !== "error");
+  const history = chatS.msgs.filter((m, i, a) => m.role === "assistant" || a[i + 1]?.role === "assistant").slice(-8);   // sadece cevaplanmış sorular
+  chatS.msgs.push({ role: "user", content: q }); chatS.busy = true; chatS.lastQ = q;
+  $("#cinput").value = ""; autoGrow(); renderChat();
+  try {
+    const r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question: q, history, newsId: chatS.newsId, lang: state.lang }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.answer) throw new Error(d.error || t("cErr"));
+    chatS.msgs.push({ role: "assistant", content: d.answer });
+  } catch (err) {
+    chatS.msgs.push({ role: "error", content: err.message || t("cErr"), retry: true });
+  } finally { chatS.busy = false; renderChat(); }
+}
+function autoGrow(){ const ta = $("#cinput"); ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight, 120) + "px"; }
+
+$("#cbtn").addEventListener("click", () => openChat(chatS.msgs.length ? undefined : (state.openId ?? null)));
+$("#cClose").addEventListener("click", () => { chatS.open = false; renderChat(); });
+$("#cform").addEventListener("submit", e => { e.preventDefault(); e.stopPropagation(); sendChat($("#cinput").value); });
+$("#cinput").addEventListener("input", () => { autoGrow(); $("#csend").disabled = chatS.busy || !$("#cinput").value.trim(); });
+$("#cinput").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey){ e.preventDefault(); sendChat($("#cinput").value); } });
+$("#cpanel").addEventListener("click", e => {
+  const sg = e.target.closest("[data-sug]"); if (sg){ sendChat(sg.dataset.sug); return; }
+  if (e.target.closest("[data-cretry]")){                  
+    chatS.msgs = chatS.msgs.filter(m => m.role !== "error");
+    if (chatS.msgs.at(-1)?.role === "user") chatS.msgs.pop();
+    sendChat(chatS.lastQ); return;
+  }
+  if (e.target.closest("[data-cctx-clear]")){ chatS.newsId = null; chatS.msgs = []; renderChat(); }
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && chatS.open && e.target.closest?.("#cpanel")){ chatS.open = false; renderChat(); $("#cbtn").focus(); } });
+
+load();
+</script>
+</body>
+</html>

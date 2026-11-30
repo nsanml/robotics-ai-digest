@@ -1,0 +1,66 @@
+[
+  {
+    "name": "Hugging Face Papers",
+    "kind": "hf-daily",
+    "url": "https://huggingface.co/api/daily_papers",
+    "type": "research",
+    "fetch": false
+  },
+  {
+    "name": "arXiv – Robotik (cs.RO)",
+    "url": "https://rss.arxiv.org/rss/cs.RO",
+    "type": "research",
+    "fetch": false,
+    "keywords": false,
+    "everyHours": 6,
+    "skipAnnounce": [
+      "replace",
+      "replace-cross"
+    ]
+  },
+  {
+    "name": "MIT News – Robotics",
+    "url": "https://news.mit.edu/topic/mitrobotics-rss.xml",
+    "type": "research"
+  },
+  {
+    "name": "MIT News – Yapay Zekâ",
+    "url": "https://news.mit.edu/topic/mitartificial-intelligence2-rss.xml",
+    "type": "research"
+  },
+  {
+    "name": "The Robot Report",
+    "url": "https://www.therobotreport.com/feed/",
+    "type": "industry"
+  },
+  {
+    "name": "IEEE Spectrum – Robotics",
+    "url": "https://spectrum.ieee.org/feeds/topic/robotics.rss",
+    "type": "industry"
+  },
+  {
+    "name": "Robohub",
+    "url": "https://robohub.org/feed/",
+    "type": "industry"
+  },
+  {
+    "name": "Webrazzi – Yapay Zeka",
+    "url": "https://webrazzi.com/kategori/yapay-zeka/feed/",
+    "type": "turkey"
+  },
+  {
+    "name": "Webrazzi – Teknoloji",
+    "url": "https://webrazzi.com/kategori/teknoloji/feed/",
+    "type": "turkey"
+  },
+  {
+    "name": "Anadolu Ajansı – Bilim/Teknoloji",
+    "url": "https://www.aa.com.tr/tr/rss/default?cat=bilim-teknoloji",
+    "type": "turkey"
+  },
+  {
+    "name": "DonanımHaber",
+    "url": "https://www.donanimhaber.com/rss/tum/",
+    "type": "turkey"
+  }
+]

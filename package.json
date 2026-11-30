@@ -1,0 +1,9 @@
+{
+  "name": "bulten",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "vlm-test": "node vlm-test.js",
+    "weekly": "node weekly.js"
+  }
+}
