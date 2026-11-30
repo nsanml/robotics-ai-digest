@@ -40,4 +40,3 @@ node server.js           # http://localhost:3000
 
 ---
 
-> `.env` ve `data/` repoya eklenmez. / `.env` and `data/` are not committed.
