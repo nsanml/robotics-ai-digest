@@ -14,8 +14,8 @@
 3. Her Pazartesi geçen haftanın haberleri yayımlanır: Araştırmalar, Sektörden gelişmeler, Türkiye'den.
 
 **Kurulum** (Node.js 22.13+, ek paket gerekmez)
+.env     # VLM_URL, VLM_API_KEY, VLM_MODEL değerlerini doldur
 ```bash
-cp .env.example .env     # VLM_URL, VLM_API_KEY, VLM_MODEL değerlerini doldur
 node vlm-test.js         # VLM bağlantısını dene
 node server.js           # http://localhost:3000
 ```
