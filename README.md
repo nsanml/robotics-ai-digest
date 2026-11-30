@@ -30,8 +30,8 @@ node server.js           # http://localhost:3000
 3. Every Monday, last week's stories are published in three sections: Research, Industry news, From Türkiye.
 
 **Setup** (Node.js 22.13+, no dependencies)
+.env     # fill in VLM_URL, VLM_API_KEY, VLM_MODEL
 ```bash
-cp .env.example .env     # fill in VLM_URL, VLM_API_KEY, VLM_MODEL
 node vlm-test.js         # test the VLM connection
 node server.js           # http://localhost:3000
 ```
